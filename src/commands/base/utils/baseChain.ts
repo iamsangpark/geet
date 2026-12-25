@@ -1,6 +1,6 @@
 /**
- * commands/worktree/utils/baseChain.ts
- * `geet wt base merge --chain`: walk the recorded bases from the current branch up to a
+ * commands/base/utils/baseChain.ts
+ * `geet base merge --chain`: walk the recorded bases from the current branch up to a
  * root, then pull and merge each link into its child, root first.
  * `--tree` is the mirror image: walk down from the current branch to every worktree whose
  * recorded base leads back to it (breadth first), then act on that tree, parents first.
@@ -32,10 +32,8 @@ import {
   promptConfirm,
   withSpinner,
 } from '../../../prompts/common.ts';
-import {
-  promptChainMissingBase,
-  promptUncommittedChangesForMerge,
-} from '../../../prompts/worktree.ts';
+import { promptChainMissingBase } from '../../../prompts/base.ts';
+import { promptUncommittedChangesForMerge } from '../../../prompts/worktree.ts';
 import { requireCurrentBranch, selectBase } from './baseBranch.ts';
 
 export interface ChainLink {
@@ -95,7 +93,7 @@ export async function resolveChain(worktrees: Worktree[]): Promise<string[]> {
       if (chain.includes(recorded)) {
         throw new GeetError(
           `${[...chain, recorded].map((b) => `"${b}"`).join(' → ')} forms a cycle; ` +
-            'fix it with "geet wt base set".',
+            'fix it with "geet base set".',
         );
       }
       if (await localBranchExists(recorded)) {
@@ -150,7 +148,7 @@ export function planChain(
     throw new GeetError(
       `${names} ${missing.length === 1 ? 'is' : 'are'} not checked out in any worktree, and ` +
         'merging into it needs one. Run "geet wt add" to check it out, then re-run ' +
-        '"geet wt base merge --chain".',
+        '"geet base merge --chain".',
     );
   }
   return links;
@@ -273,10 +271,10 @@ const count = (n: number) => `${n} ${n === 1 ? 'branch' : 'branches'}`;
 const arrow = (links: ChainLink[]) => links.map((l) => l.branch).join(' → ');
 
 /**
- * `geet wt base merge --chain`.
+ * `geet base merge --chain`.
  */
 export async function mergeChain({ pull = true, force = false }: ChainOptions) {
-  intro('geet wt base merge --chain');
+  intro('geet base merge --chain');
 
   const worktrees = await listWorktrees();
   const links = planChain(await resolveChain(worktrees), worktrees);
@@ -299,18 +297,18 @@ export async function mergeChain({ pull = true, force = false }: ChainOptions) {
     }
     await mergeSteps(
       links.slice(1).map((child, i) => ({ parent: links[i]!.branch, child })),
-      'geet wt base merge --chain',
+      'geet base merge --chain',
     );
   });
   outro('Done.');
 }
 
 /**
- * `geet wt base pull --chain`: fast-forwards every base in the chain from origin, root first.
+ * `geet base pull --chain`: fast-forwards every base in the chain from origin, root first.
  * The current branch is left alone, as with a plain `base pull`.
  */
 export async function pullChain({ force = false }: ChainOptions) {
-  intro('geet wt base pull --chain');
+  intro('geet base pull --chain');
 
   const worktrees = await listWorktrees();
   const links = planChain(await resolveChain(worktrees), worktrees, { requireWorktrees: false });
@@ -330,16 +328,16 @@ export async function pullChain({ force = false }: ChainOptions) {
 }
 
 /**
- * `geet wt base push --chain`: pushes every branch in the chain to origin, root first.
+ * `geet base push --chain`: pushes every branch in the chain to origin, root first.
  * Pushes are never forced, so a branch that has diverged from origin stops the run.
  */
 export async function pushChain() {
-  intro('geet wt base push --chain');
+  intro('geet base push --chain');
 
   const worktrees = await listWorktrees();
   const links = planChain(await resolveChain(worktrees), worktrees, { requireWorktrees: false });
 
-  await confirmAndPush(links, 'geet wt base pull --chain');
+  await confirmAndPush(links, 'geet base pull --chain');
 }
 
 interface PendingPush {
@@ -468,11 +466,11 @@ async function planTree(): Promise<TreeNode[] | undefined> {
 }
 
 /**
- * `geet wt base merge --tree`: pulls every descendant of the current branch, then merges
+ * `geet base merge --tree`: pulls every descendant of the current branch, then merges
  * each branch into its children, parents first. The current branch is left as it is.
  */
 export async function mergeTree({ pull = true, force = false }: ChainOptions) {
-  intro('geet wt base merge --tree');
+  intro('geet base merge --tree');
 
   const nodes = await planTree();
   if (!nodes) return;
@@ -495,18 +493,18 @@ export async function mergeTree({ pull = true, force = false }: ChainOptions) {
     }
     await mergeSteps(
       below.map((child) => ({ parent: child.parent!, child })),
-      'geet wt base merge --tree',
+      'geet base merge --tree',
     );
   });
   outro('Done.');
 }
 
 /**
- * `geet wt base pull --tree`: fast-forwards every descendant of the current branch from
+ * `geet base pull --tree`: fast-forwards every descendant of the current branch from
  * origin, parents first. The current branch is left alone, as with a plain `base pull`.
  */
 export async function pullTree({ force = false }: ChainOptions) {
-  intro('geet wt base pull --tree');
+  intro('geet base pull --tree');
 
   const nodes = await planTree();
   if (!nodes) return;
@@ -526,14 +524,14 @@ export async function pullTree({ force = false }: ChainOptions) {
 }
 
 /**
- * `geet wt base push --tree`: pushes the current branch and every descendant to origin,
+ * `geet base push --tree`: pushes the current branch and every descendant to origin,
  * parents first. Never forced, so a branch that has diverged from origin stops the run.
  */
 export async function pushTree() {
-  intro('geet wt base push --tree');
+  intro('geet base push --tree');
 
   const nodes = await planTree();
   if (!nodes) return;
 
-  await confirmAndPush(nodes, 'geet wt base pull --tree');
+  await confirmAndPush(nodes, 'geet base pull --tree');
 }

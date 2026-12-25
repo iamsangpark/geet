@@ -1,7 +1,7 @@
 import path from 'path';
-import { userMessage } from '../../../utils/errors.ts';
-import { outro, logWarn } from '../../../prompts/common.ts';
-import { promptHerdrOpen } from '../../../prompts/worktree.ts';
+import { userMessage } from './errors.ts';
+import { outro, logWarn } from '../prompts/common.ts';
+import { promptHerdrOpen } from '../prompts/worktree.ts';
 import {
   herdrMode,
   listHerdrWorktrees,

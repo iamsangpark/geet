@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('execa', () => ({ execa: vi.fn() }));
-vi.mock('../../../../src/config.ts', () => ({ HERDR_MODE: 'auto' }));
+vi.mock('../../src/config.ts', () => ({ HERDR_MODE: 'auto' }));
 
 import { execa } from 'execa';
 import {
@@ -9,7 +9,7 @@ import {
   herdrMode,
   listHerdrWorktrees,
   openHerdrWorktree,
-} from '../../../../src/commands/worktree/utils/herdr.ts';
+} from '../../src/utils/herdr.ts';
 
 const execaMock = vi.mocked(execa) as unknown as ReturnType<typeof vi.fn>;
 

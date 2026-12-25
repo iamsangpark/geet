@@ -34,6 +34,7 @@ import { registerCopyCommand } from './commands/copy.ts';
 import { registerConfigCommand } from './commands/config/index.ts';
 import { registerMergeReleaseCommand } from './commands/mergeRelease.ts';
 import { registerTrackCommand } from './commands/track.ts';
+import { registerBaseCommand } from './commands/base/index.ts';
 
 // ── CJS-only dependencies (must use createRequire in ESM) ─────────────────────
 const require = createRequire(import.meta.url);
@@ -71,6 +72,7 @@ Autocompletion:
 registerCheckoutCommand(program);
 registerStashCommand(program);
 registerWorktreeCommand(program);
+registerBaseCommand(program);
 registerCopyCommand(program);
 registerConfigCommand(program);
 registerMergeReleaseCommand(program);

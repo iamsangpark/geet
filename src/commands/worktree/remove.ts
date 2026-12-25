@@ -36,10 +36,10 @@ import {
   herdrMode,
   isHerdrWorkspaceFocused,
   listHerdrWorkspaces,
-} from './utils/herdr.ts';
-import { spawnShellIn } from './utils/shell.ts';
+} from '../../utils/herdr.ts';
+import { spawnShellIn } from '../../utils/shell.ts';
 import { loadWorktrees } from './utils/loadWorktrees.ts';
-import { openHerdrWorkspaces } from './utils/openWorktree.ts';
+import { openHerdrWorkspaces } from '../../utils/openWorktree.ts';
 
 // ── worktree remove ───────────────────────────────────────────────────────────
 

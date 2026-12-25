@@ -8,7 +8,7 @@ import { copyToClipboard } from '../../utils/clipboard.ts';
 import { intro } from '../../prompts/common.ts';
 import { promptSelectWorktree } from '../../prompts/worktree.ts';
 import { loadWorktrees } from './utils/loadWorktrees.ts';
-import { openWorktree, openHerdrWorkspaces } from './utils/openWorktree.ts';
+import { openWorktree, openHerdrWorkspaces } from '../../utils/openWorktree.ts';
 
 export async function worktreeListAction() {
   intro('geet wt list');

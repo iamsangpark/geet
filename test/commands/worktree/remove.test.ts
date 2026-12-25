@@ -21,17 +21,17 @@ vi.mock('../../../src/prompts/worktree.ts', () => ({
   promptMultiSelectWorktrees: vi.fn(),
   promptWorktreeChangesForRemove: vi.fn(),
 }));
-vi.mock('../../../src/commands/worktree/utils/openWorktree.ts', () => ({
+vi.mock('../../../src/utils/openWorktree.ts', () => ({
   openHerdrWorkspaces: vi.fn(),
 }));
-vi.mock('../../../src/commands/worktree/utils/herdr.ts', () => ({
+vi.mock('../../../src/utils/herdr.ts', () => ({
   closeHerdrWorkspace: vi.fn(),
   focusHerdrWorkspace: vi.fn(),
   listHerdrWorkspaces: vi.fn(),
   isHerdrWorkspaceFocused: vi.fn(),
   herdrMode: vi.fn(),
 }));
-vi.mock('../../../src/commands/worktree/utils/shell.ts', () => ({ spawnShellIn: vi.fn() }));
+vi.mock('../../../src/utils/shell.ts', () => ({ spawnShellIn: vi.fn() }));
 
 import {
   worktreeCloseAction,
@@ -44,9 +44,9 @@ import {
   herdrMode,
   isHerdrWorkspaceFocused,
   listHerdrWorkspaces,
-} from '../../../src/commands/worktree/utils/herdr.ts';
-import { spawnShellIn } from '../../../src/commands/worktree/utils/shell.ts';
-import { openHerdrWorkspaces } from '../../../src/commands/worktree/utils/openWorktree.ts';
+} from '../../../src/utils/herdr.ts';
+import { spawnShellIn } from '../../../src/utils/shell.ts';
+import { openHerdrWorkspaces } from '../../../src/utils/openWorktree.ts';
 import { logError, logInfo, logWarn, outro, promptConfirm } from '../../../src/prompts/common.ts';
 import {
   promptMultiSelectWorktrees,
