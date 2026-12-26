@@ -92,7 +92,7 @@ geet sts list
 
 Manage git worktrees. Running `geet worktree` with no subcommand is the same as `geet worktree list`.
 
-Subcommands: `new`, `add`, `list`, `remove`, `close`, `prune`, `rename`, `link-fix`, `pull`, `merge`, `base`
+Subcommands: `new`, `add`, `list`, `remove`, `close`, `prune`, `rename`, `link-fix`, `pull`, `merge`
 
 After a worktree is created (`new` / `add`), geet:
 
@@ -244,11 +244,13 @@ geet wt merge -p
 
 ---
 
-### `geet worktree base`
+### `geet base`
 
 Git doesn't remember which branch another was created from, so geet records it in the repo's local git config as `branch.<name>.geet-base` (per branch, shared by all worktrees, never pushed). `wt new` records the branch you ran it from, and `wt rename` carries it over. For other branches geet falls back to the branch reflog ("Created from …"), and if that fails it asks you to pick one — either way the result is recorded.
 
 With no subcommand it shows the current branch's base, the worktree it's checked out in, and how far behind/ahead you are.
+
+`geet base` works in any checkout, worktrees or not. A few parts only make sense with worktrees: `base open` needs the base checked out in another worktree, `--tree` only finds branches checked out in worktrees, and `base merge --chain` needs every branch it merges into to be checked out.
 
 | Subcommand          | Description                                                                                                                                                                |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -279,7 +281,7 @@ Then it checks each chain branch's worktree for uncommitted changes (same prompt
 
 #### `--tree`: `base merge`, `base pull`, `base push`
 
-The mirror image of `--chain`: instead of going up to the bases, geet goes down. Starting from the current branch it finds every worktree whose recorded base is the current branch, then the worktrees based on those, and so on (breadth first). Only recorded bases (`geet wt base set`) in existing worktrees are followed. It prints the tree, checks the descendants' worktrees for uncommitted changes (same prompt; `--force` skips it), and asks to confirm. `--chain` and `--tree` can't be combined.
+The mirror image of `--chain`: instead of going up to the bases, geet goes down. Starting from the current branch it finds every worktree whose recorded base is the current branch, then the worktrees based on those, and so on (breadth first). Only recorded bases (`geet base set`) in existing worktrees are followed. It prints the tree, checks the descendants' worktrees for uncommitted changes (same prompt; `--force` skips it), and asks to confirm. `--chain` and `--tree` can't be combined.
 
 - `base merge --tree` pulls every descendant from origin (skip with `--no-pull`), then merges each branch into its children, parents first. The current branch is the source and is neither pulled nor changed. A merge conflict stops the run in that worktree; resolve it and re-run to continue.
 - `base pull --tree` fast-forwards every descendant from origin, parents first.
@@ -288,15 +290,15 @@ The mirror image of `--chain`: instead of going up to the bases, geet goes down.
 There is no `--chain` for `rebase`, since rebasing a shared epic branch rewrites history others have pulled.
 
 ```sh
-geet wt base              # where am I relative to my base?
-geet wt base show         # prints e.g. `develop`
-geet wt base pull         # update develop, even though it's checked out elsewhere
-geet wt base rebase       # pull develop, then rebase this branch onto it
-geet wt base pull --chain   # fast-forward develop and the epic from origin
-geet wt base merge --chain  # develop → epic → this branch, root first
-geet wt base push --chain   # push develop, the epic and this branch
-geet wt base merge --tree   # this branch → every branch based on it, breadth first
-geet wt base open         # jump to the develop worktree
+geet base              # where am I relative to my base?
+geet base show         # prints e.g. `develop`
+geet base pull         # update develop, even though it's checked out elsewhere
+geet base rebase       # pull develop, then rebase this branch onto it
+geet base pull --chain   # fast-forward develop and the epic from origin
+geet base merge --chain  # develop → epic → this branch, root first
+geet base push --chain   # push develop, the epic and this branch
+geet base merge --tree   # this branch → every branch based on it, breadth first
+geet base open         # jump to the develop worktree
 ```
 
 ---
@@ -481,19 +483,23 @@ src/
 │   ├── git.ts            # All git operations via execa
 │   ├── clipboard.ts      # copyToClipboard
 │   ├── commander.ts      # Subcommand help/description helpers
-│   └── stashChanges.ts   # Shared "stash current changes" flow
+│   ├── stashChanges.ts   # Shared "stash current changes" / pre-merge guard flow
+│   ├── openWorktree.ts   # Open a worktree in a shell or herdr workspace
+│   ├── herdr.ts          # herdr CLI calls
+│   └── initScripts.ts, shell.ts
 ├── prompts/              # @clack/prompts UI layer, one file per domain
 │   ├── common.ts
-│   └── checkout.ts, stash.ts, worktree.ts, config.ts
+│   └── checkout.ts, stash.ts, worktree.ts, base.ts, config.ts
 └── commands/
     ├── checkout.ts
     ├── stash.ts
     ├── copy.ts
     ├── mergeRelease.ts
     ├── track.ts
-    ├── worktree/         # index, create, list, remove, rename, linkFix, pullMerge, base
-    │   └── utils/        # herdr (herdr CLI calls), openWorktree, initScripts, shell,
-    │                     # symlinks, naming, loadWorktrees
+    ├── worktree/         # index, create, list, remove, rename, linkFix, pullMerge
+    │   └── utils/        # symlinks, naming, loadWorktrees
+    ├── base/             # index (show, set, pull, push, merge, rebase, open)
+    │   └── utils/        # baseBranch, baseChain
     └── config/           # index, list, edit, projectMap, initScript
         └── utils/        # editor, stubs
 

@@ -1,5 +1,6 @@
-import { gitAddAll, stashSave } from './git.ts';
-import { spinner } from '../prompts/common.ts';
+import { getUncommittedChanges, gitAddAll, stashSave } from './git.ts';
+import { logWarn, spinner } from '../prompts/common.ts';
+import { promptUncommittedChangesForMerge } from '../prompts/worktree.ts';
 
 interface StashOptions {
   includeUntracked: boolean;
@@ -24,5 +25,23 @@ export async function stashCurrentChanges({ includeUntracked, dir, message }: St
     s.start('Stashing current changes...');
     await stashSave(message, dir);
     s.stop('Current changes stashed.');
+  }
+}
+
+/**
+ * Before merging into the current branch: when it has uncommitted changes, asks whether to
+ * stash them (with or without untracked files) or merge anyway.
+ */
+export async function guardBeforeMerge(): Promise<void> {
+  const changes = await getUncommittedChanges();
+  if (changes) {
+    logWarn(`Uncommitted changes detected:\n${changes}`);
+    const action = await promptUncommittedChangesForMerge();
+    if (action === 'add-and-stash') {
+      await stashCurrentChanges({ includeUntracked: true });
+    } else if (action === 'stash-first') {
+      await stashCurrentChanges({ includeUntracked: false });
+    }
+    // 'merge-anyway' — fall through and merge
   }
 }

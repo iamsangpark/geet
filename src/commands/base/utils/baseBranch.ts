@@ -11,7 +11,7 @@ import {
   setBranchBase,
 } from '../../../utils/git.ts';
 import { logInfo } from '../../../prompts/common.ts';
-import { promptSelectBaseBranch } from '../../../prompts/worktree.ts';
+import { promptSelectBaseBranch } from '../../../prompts/base.ts';
 
 export type BaseSource = 'recorded' | 'reflog' | 'selected';
 
@@ -46,13 +46,13 @@ export async function resolveBase(): Promise<ResolvedBase> {
   if (recorded) {
     if (recorded === current) {
       throw new GeetError(
-        `"${current}" is recorded as its own base. Run "geet wt base set" to fix it.`,
+        `"${current}" is recorded as its own base. Run "geet base set" to fix it.`,
       );
     }
     if (!(await localBranchExists(recorded))) {
       throw new GeetError(
         `Base branch "${recorded}" of "${current}" no longer exists locally. ` +
-          'Run "geet wt base set" to choose another.',
+          'Run "geet base set" to choose another.',
       );
     }
     return { current, base: recorded, source: 'recorded' };

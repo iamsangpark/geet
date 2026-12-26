@@ -25,8 +25,8 @@ import {
 } from '../../prompts/worktree.ts';
 import { buildWorktreeNames } from './utils/naming.ts';
 import { linkPaths } from './utils/symlinks.ts';
-import { findInitScripts } from './utils/initScripts.ts';
-import { openWorktree } from './utils/openWorktree.ts';
+import { findInitScripts } from '../../utils/initScripts.ts';
+import { openWorktree } from '../../utils/openWorktree.ts';
 
 interface CreateOptions {
   folder?: string;

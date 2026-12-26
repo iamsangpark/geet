@@ -12,10 +12,10 @@ vi.mock('../../../../src/utils/git.ts', () => ({
   setBranchBase: vi.fn(),
 }));
 vi.mock('../../../../src/prompts/common.ts', () => ({ logInfo: vi.fn() }));
-vi.mock('../../../../src/prompts/worktree.ts', () => ({ promptSelectBaseBranch: vi.fn() }));
+vi.mock('../../../../src/prompts/base.ts', () => ({ promptSelectBaseBranch: vi.fn() }));
 
-import { pullBase, resolveBase } from '../../../../src/commands/worktree/utils/baseBranch.ts';
-import { promptSelectBaseBranch } from '../../../../src/prompts/worktree.ts';
+import { pullBase, resolveBase } from '../../../../src/commands/base/utils/baseBranch.ts';
+import { promptSelectBaseBranch } from '../../../../src/prompts/base.ts';
 import {
   fastForwardBranch,
   getBranchBase,

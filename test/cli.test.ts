@@ -30,7 +30,7 @@ describe('geet CLI', () => {
     expect(commands).toEqual(
       expect.arrayContaining(['checkout', 'co', 'stash', 'sts', 'worktree', 'wt', 'config', 'cfg']),
     );
-    expect(commands).toEqual(expect.arrayContaining(['copy', 'cp', 'merge-release']));
+    expect(commands).toEqual(expect.arrayContaining(['copy', 'cp', 'merge-release', 'base']));
   });
 
   it.each(['worktree', 'wt'])('completes worktree subcommands after "%s"', async (name) => {
@@ -45,7 +45,6 @@ describe('geet CLI', () => {
       'link-fix',
       'pull',
       'merge',
-      'base',
     ]);
   });
 
@@ -60,6 +59,15 @@ describe('geet CLI', () => {
     ]);
     expect(await complete('geet sts ')).toEqual(['pop', 'list']);
     expect(await complete('geet copy ')).toEqual(['path', 'worktree', 'jira', 'branch']);
+    expect(await complete('geet base ')).toEqual([
+      'show',
+      'pull',
+      'push',
+      'merge',
+      'rebase',
+      'open',
+      'set',
+    ]);
   });
 
   it('completes nothing for commands without subcommands', async () => {
@@ -70,7 +78,7 @@ describe('geet CLI', () => {
     // commander wraps help text to the terminal width
     const help = (await geet('worktree', '--help')).replace(/\s+/g, ' ');
     expect(help).toContain(
-      '(subcommands: new, add, list, remove, close, prune, rename, link-fix, pull, merge, base)',
+      '(subcommands: new, add, list, remove, close, prune, rename, link-fix, pull, merge)',
     );
   });
 });

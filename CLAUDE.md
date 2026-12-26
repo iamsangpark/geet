@@ -34,17 +34,22 @@ src/
 │   ├── errors.ts     # GeetError (carries .gitMessage) + error helpers
 │   ├── git.ts        # All git operations (via execa) — the only file that shells out to git
 │   ├── clipboard.ts  # copyToClipboard (lazy clipboardy import)
-│   └── stashChanges.ts # shared "stash current changes" spinner flow
+│   ├── stashChanges.ts # shared "stash current changes" spinner flow + guardBeforeMerge
+│   ├── openWorktree.ts # open a worktree in a shell or herdr workspace (used by worktree + base)
+│   ├── herdr.ts      # herdr CLI calls via execa + HERDR_ENV detection
+│   └── initScripts.ts, shell.ts
 ├── prompts/          # @clack/prompts UI layer, one file per domain
 │   ├── common.ts     # guardCancel(), intro/outro/log*, spinner, searchSelect, promptConfirm
-│   └── checkout.ts, stash.ts, worktree.ts, config.ts
+│   └── checkout.ts, stash.ts, worktree.ts, base.ts, config.ts
 └── commands/
     ├── checkout.ts
     ├── stash.ts
     ├── worktree/
-    │   ├── index.ts, create.ts, list.ts, remove.ts, rename.ts, linkFix.ts, pullMerge.ts, base.ts
-    │   └── utils/   # herdr.ts (herdr CLI calls via execa + HERDR_ENV detection), openWorktree, shell,
-    │                # initScripts, symlinks, naming, loadWorktrees, baseBranch
+    │   ├── index.ts, create.ts, list.ts, remove.ts, rename.ts, linkFix.ts, pullMerge.ts
+    │   └── utils/   # symlinks, naming, loadWorktrees
+    ├── base/
+    │   ├── index.ts # `geet base` group (show, set, pull, push, merge, rebase, open)
+    │   └── utils/   # baseBranch, baseChain
     ├── copy.ts
     ├── config/
     │   ├── index.ts, list.ts, edit.ts, projectMap.ts, initScript.ts
@@ -75,6 +80,6 @@ test/                 # vitest unit tests (mirrors `src/`)
 
 `GEET_WORKTREE_LIST_SIZE` (default `10`, `0` = show all) sets how many rows searchable selection lists show; ESC cancels them.
 
-`GEET_HERDR` (`off` default | `prompt` | `auto`, exported as `HERDR_MODE`) enables herdr integration. It only applies when `HERDR_ENV=1` (inside a herdr pane); `worktree new/add/list` then open the worktree via `herdr worktree open` instead of spawning a shell, and `remove`/`prune` offer to close the matching herdr workspaces (never the one geet runs in). All herdr CLI calls live in `src/commands/worktree/utils/herdr.ts` (the only file that shells out to herdr); on any herdr failure geet falls back to `spawnShellIn`. The herdr integration targets **herdr v0.9.3** — the commands and JSON response shapes in `herdr.ts` were written against that version, so re-verify them when bumping it (and update the version in `README.md`).
+`GEET_HERDR` (`off` default | `prompt` | `auto`, exported as `HERDR_MODE`) enables herdr integration. It only applies when `HERDR_ENV=1` (inside a herdr pane); `worktree new/add/list` then open the worktree via `herdr worktree open` instead of spawning a shell, and `remove`/`prune` offer to close the matching herdr workspaces (never the one geet runs in). All herdr CLI calls live in `src/utils/herdr.ts` (the only file that shells out to herdr); on any herdr failure geet falls back to `spawnShellIn`. The herdr integration targets **herdr v0.9.3** — the commands and JSON response shapes in `herdr.ts` were written against that version, so re-verify them when bumping it (and update the version in `README.md`).
 
 After `worktree new` / `worktree add` (unless `--no-init` is passed), the tool runs init scripts in order: `~/.geet/init/default.sh` (always, if executable), then `~/.geet/init/<repo-name>.sh` (repo-specific, if executable). Both are run in the new worktree directory. Use `geet config init-script --default` (or `-d`) to scaffold `default.sh` and `geet config init-script` to scaffold the repo-specific one.

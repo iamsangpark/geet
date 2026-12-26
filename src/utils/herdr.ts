@@ -1,13 +1,13 @@
 /**
- * commands/worktree/utils/herdr.ts
+ * utils/herdr.ts
  * All herdr subprocess operations via execa.
  * Every exported function returns structured data or throws an Error
  * with a `.gitMessage` property containing a clean, user-facing message.
  */
 
 import { execa } from 'execa';
-import { HERDR_MODE, type HerdrMode } from '../../../config.ts';
-import { GeetError, errorCode, errorMessage } from '../../../utils/errors.ts';
+import { HERDR_MODE, type HerdrMode } from '../config.ts';
+import { GeetError, errorCode, errorMessage } from './errors.ts';
 
 // ── Detection ─────────────────────────────────────────────────────────────────
 

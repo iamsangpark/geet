@@ -1,6 +1,6 @@
 /**
- * commands/worktree/base.ts
- * Implements the `geet worktree base` group — work with the branch the current branch
+ * commands/base/index.ts
+ * Implements the `geet base` group — work with the branch the current branch
  * was created from:
  *   base          — show the base and how far the current branch is from it
  *   base show     — print just the base branch name
@@ -30,7 +30,7 @@ import {
 } from '../../utils/git.ts';
 import { copyToClipboard } from '../../utils/clipboard.ts';
 import { intro, outro, logInfo, withSpinner } from '../../prompts/common.ts';
-import { guardBeforeMerge } from './pullMerge.ts';
+import { guardBeforeMerge } from '../../utils/stashChanges.ts';
 import {
   mergeChain,
   mergeTree,
@@ -39,7 +39,7 @@ import {
   pushChain,
   pushTree,
 } from './utils/baseChain.ts';
-import { openHerdrWorkspaces, openWorktree } from './utils/openWorktree.ts';
+import { openHerdrWorkspaces, openWorktree } from '../../utils/openWorktree.ts';
 import {
   pullBase,
   requireCurrentBranch,
@@ -76,8 +76,8 @@ const pullBaseWithSpinner = (base: string, force: boolean | undefined) =>
 
 // ── base ──────────────────────────────────────────────────────────────────────
 
-export async function worktreeBaseShowAction() {
-  intro('geet wt base');
+export async function baseShowAction() {
+  intro('geet base');
 
   const { current, base, source } = await resolveBase();
   const [behind, ahead] = await countBehindAhead(base, current);
@@ -94,15 +94,15 @@ export async function worktreeBaseShowAction() {
 // ── base show ─────────────────────────────────────────────────────────────────
 
 /** Prints only the base branch name, with no decoration, so it works in scripts. */
-export async function worktreeBaseShowNameAction() {
+export async function baseShowNameAction() {
   const { base } = await resolveBase();
   console.log(base);
 }
 
 // ── base set ──────────────────────────────────────────────────────────────────
 
-export async function worktreeBaseSetAction(branch?: string) {
-  intro('geet wt base set');
+export async function baseSetAction(branch?: string) {
+  intro('geet base set');
 
   const current = await requireCurrentBranch();
   const base = branch ?? (await selectBase(current));
@@ -120,11 +120,11 @@ export async function worktreeBaseSetAction(branch?: string) {
 
 // ── base pull ─────────────────────────────────────────────────────────────────
 
-export async function worktreeBasePullAction(options: PullOptions & ScopeOptions) {
+export async function basePullAction(options: PullOptions & ScopeOptions) {
   requireSingleScope(options);
   if (options.chain) return pullChain(options);
   if (options.tree) return pullTree(options);
-  intro('geet wt base pull');
+  intro('geet base pull');
 
   const { base } = await resolveBase();
   await pullBaseWithSpinner(base, options.force);
@@ -134,11 +134,11 @@ export async function worktreeBasePullAction(options: PullOptions & ScopeOptions
 
 // ── base push ─────────────────────────────────────────────────────────────────
 
-export async function worktreeBasePushAction(options: ScopeOptions) {
+export async function basePushAction(options: ScopeOptions) {
   requireSingleScope(options);
   if (options.chain) return pushChain();
   if (options.tree) return pushTree();
-  intro('geet wt base push');
+  intro('geet base push');
 
   const { base } = await resolveBase();
   await withSpinner(`Pushing "${base}"...`, `Pushed "${base}".`, () => pushBranch(base));
@@ -149,7 +149,7 @@ export async function worktreeBasePushAction(options: ScopeOptions) {
 // ── base merge / rebase ───────────────────────────────────────────────────────
 
 async function syncWithBase(kind: 'merge' | 'rebase', options: PullOptions) {
-  intro(`geet wt base ${kind}`);
+  intro(`geet base ${kind}`);
 
   const { current, base } = await resolveBase();
 
@@ -175,18 +175,18 @@ async function syncWithBase(kind: 'merge' | 'rebase', options: PullOptions) {
   outro('Done.');
 }
 
-export function worktreeBaseMergeAction(options: PullOptions & ScopeOptions) {
+export function baseMergeAction(options: PullOptions & ScopeOptions) {
   requireSingleScope(options);
   if (options.chain) return mergeChain(options);
   if (options.tree) return mergeTree(options);
   return syncWithBase('merge', options);
 }
-export const worktreeBaseRebaseAction = (options: PullOptions) => syncWithBase('rebase', options);
+export const baseRebaseAction = (options: PullOptions) => syncWithBase('rebase', options);
 
 // ── base open ─────────────────────────────────────────────────────────────────
 
-export async function worktreeBaseOpenAction() {
-  intro('geet wt base open');
+export async function baseOpenAction() {
+  intro('geet base open');
 
   const { base } = await resolveBase();
   const worktrees = await listWorktrees();
@@ -208,14 +208,14 @@ export async function worktreeBaseOpenAction() {
 
 // ── registration ──────────────────────────────────────────────────────────────
 
-export function registerWorktreeBaseCommand(worktreeCmd: Command) {
-  const baseCmd = worktreeCmd.command('base').action((_options, cmd) => {
+export function registerBaseCommand(program: Command) {
+  const baseCmd = program.command('base').action((_options, cmd) => {
     if (cmd.args.length > 0) {
       throw new GeetError(
-        `Unknown subcommand: "${cmd.args[0]}". Run "geet worktree base --help" to see available subcommands.`,
+        `Unknown subcommand: "${cmd.args[0]}". Run "geet base --help" to see available subcommands.`,
       );
     }
-    return worktreeBaseShowAction();
+    return baseShowAction();
   });
 
   const forceOption = [
@@ -226,7 +226,7 @@ export function registerWorktreeBaseCommand(worktreeCmd: Command) {
   baseCmd
     .command('show')
     .description('Print the base branch name of the current branch')
-    .action(worktreeBaseShowNameAction);
+    .action(baseShowNameAction);
 
   baseCmd
     .command('pull')
@@ -236,14 +236,14 @@ export function registerWorktreeBaseCommand(worktreeCmd: Command) {
     .option('--chain', 'Pull every base in the chain up to a root, root first')
     .option('--tree', 'Pull every worktree branch based on the current one, breadth first')
     .option(...forceOption)
-    .action(worktreeBasePullAction);
+    .action(basePullAction);
 
   baseCmd
     .command('push')
     .description('Push the base branch to origin')
     .option('--chain', 'Push every branch in the chain, root first, including the current one')
     .option('--tree', 'Push the current branch and every worktree branch based on it')
-    .action(worktreeBasePushAction);
+    .action(basePushAction);
 
   baseCmd
     .command('merge')
@@ -258,24 +258,24 @@ export function registerWorktreeBaseCommand(worktreeCmd: Command) {
       'Merge the current branch into the worktree branches based on it, then those into theirs, breadth first',
     )
     .option(...forceOption)
-    .action(worktreeBaseMergeAction);
+    .action(baseMergeAction);
 
   baseCmd
     .command('rebase')
     .description('Pull the base branch, then rebase the current branch onto it')
     .option('--no-pull', 'Rebase onto the local base branch without pulling it first')
     .option(...forceOption)
-    .action(worktreeBaseRebaseAction);
+    .action(baseRebaseAction);
 
   baseCmd
     .command('open')
     .description('Open the worktree that has the base branch checked out')
-    .action(worktreeBaseOpenAction);
+    .action(baseOpenAction);
 
   baseCmd
     .command('set [branch]')
     .description('Record the base branch of the current branch (prompts when omitted)')
-    .action(worktreeBaseSetAction);
+    .action(baseSetAction);
 
   describeWithSubcommands(
     baseCmd,

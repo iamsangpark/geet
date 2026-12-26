@@ -23,11 +23,11 @@ vi.mock('../../../../src/prompts/common.ts', () => ({
   promptConfirm: vi.fn(),
   withSpinner: vi.fn((_start: string, _done: string, task: () => Promise<unknown>) => task()),
 }));
+vi.mock('../../../../src/prompts/base.ts', () => ({ promptChainMissingBase: vi.fn() }));
 vi.mock('../../../../src/prompts/worktree.ts', () => ({
-  promptChainMissingBase: vi.fn(),
   promptUncommittedChangesForMerge: vi.fn(),
 }));
-vi.mock('../../../../src/commands/worktree/utils/baseBranch.ts', () => ({
+vi.mock('../../../../src/commands/base/utils/baseBranch.ts', () => ({
   requireCurrentBranch: vi.fn(),
   selectBase: vi.fn(),
 }));
@@ -43,13 +43,11 @@ import {
   pushTree,
   resolveChain,
   resolveTree,
-} from '../../../../src/commands/worktree/utils/baseChain.ts';
-import { requireCurrentBranch } from '../../../../src/commands/worktree/utils/baseBranch.ts';
+} from '../../../../src/commands/base/utils/baseChain.ts';
+import { requireCurrentBranch } from '../../../../src/commands/base/utils/baseBranch.ts';
 import { logInfo, promptConfirm } from '../../../../src/prompts/common.ts';
-import {
-  promptChainMissingBase,
-  promptUncommittedChangesForMerge,
-} from '../../../../src/prompts/worktree.ts';
+import { promptChainMissingBase } from '../../../../src/prompts/base.ts';
+import { promptUncommittedChangesForMerge } from '../../../../src/prompts/worktree.ts';
 import {
   countBehindAhead,
   fastForwardBranch,
